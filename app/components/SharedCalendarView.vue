@@ -287,58 +287,60 @@ onBeforeUnmount(stopRealtime)
     </div>
     <p v-if="error || actionError" class="calendar-error">{{ actionError || error }}</p>
 
-    <Transition name="calendar-modal">
-      <div v-if="showEditor" class="overlay" @click.self="showEditor = false">
-        <section class="dialog editor-dialog" role="dialog" aria-modal="true" aria-labelledby="event-editor-title">
-          <header class="dialog-header"><div><p class="eyebrow">{{ editing ? 'EDIT EVENT' : 'NEW EVENT' }}</p><h2 id="event-editor-title">{{ editing ? '编辑日程' : '新建日程' }}</h2></div><button type="button" aria-label="关闭" @click="showEditor = false"><X :size="19" /></button></header>
-          <div class="form-scroll">
-            <label class="field-label">标题<input v-model="title" maxlength="100" placeholder="例如：周末一起去看电影" /></label>
-            <div class="form-row"><label class="field-label">日期<input v-model="date" type="date" /></label><label class="field-label">时间<input v-model="time" type="time" /></label></div>
-            <div class="form-row"><label class="field-label">类型<select v-model="eventType"><option v-for="option in EVENT_TYPES" :key="option.value" :value="option.value">{{ option.emoji }} {{ option.label }}</option></select></label><label class="field-label">预算<input v-model="budget" type="number" min="0" step="0.01" placeholder="可选" /></label></div>
-            <label class="field-label">地点<input v-model="location" maxlength="200" placeholder="输入约会地点或地址" /></label>
-            <label class="field-label">安排与备注<textarea v-model="description" maxlength="2000" rows="3" placeholder="写下计划内容、预订信息或想对 TA 说的话" /></label>
-            <div class="form-row"><label class="field-label">重复<select v-model="repeatRule"><option value="none">不重复</option><option value="daily">每天</option><option value="weekdays">每个工作日</option><option value="weekly">每周</option><option value="monthly">每月</option><option value="yearly">每年</option></select></label><label v-if="repeatRule !== 'none'" class="field-label">重复至<input v-model="repeatUntil" type="date" :min="date" /></label></div>
-            <fieldset class="reminder-options"><legend>提醒</legend><label v-for="option in ([['0','准时'],['5','提前 5 分钟'],['30','提前 30 分钟'],['60','提前 1 小时'],['1440','提前 1 天']] as const)" :key="option[0]"><input v-model="reminderMinutes" type="checkbox" :value="Number(option[0])" /><span>{{ option[1] }}</span></label></fieldset>
-            <p v-if="actionError" class="form-error">{{ actionError }}</p>
-          </div>
-          <footer class="dialog-footer"><button class="button-secondary" type="button" @click="showEditor = false">取消</button><button class="button-primary" type="button" :disabled="busy || !title.trim() || !date" @click="saveEvent"><LoaderCircle v-if="busy" class="spin" :size="16" />{{ editing ? '保存更改' : '创建日程' }}</button></footer>
-        </section>
-      </div>
-    </Transition>
+    <Teleport to="body">
+      <Transition name="calendar-modal">
+        <div v-if="showEditor" class="overlay" @click.self="showEditor = false">
+          <section class="dialog editor-dialog" role="dialog" aria-modal="true" aria-labelledby="event-editor-title">
+            <header class="dialog-header"><div><p class="eyebrow">{{ editing ? 'EDIT EVENT' : 'NEW EVENT' }}</p><h2 id="event-editor-title">{{ editing ? '编辑日程' : '新建日程' }}</h2></div><button type="button" aria-label="关闭" @click="showEditor = false"><X :size="19" /></button></header>
+            <div class="form-scroll">
+              <label class="field-label">标题<input v-model="title" maxlength="100" placeholder="例如：周末一起去看电影" /></label>
+              <div class="form-row"><label class="field-label">日期<input v-model="date" type="date" /></label><label class="field-label">时间<input v-model="time" type="time" /></label></div>
+              <div class="form-row"><label class="field-label">类型<select v-model="eventType"><option v-for="option in EVENT_TYPES" :key="option.value" :value="option.value">{{ option.emoji }} {{ option.label }}</option></select></label><label class="field-label">预算<input v-model="budget" type="number" min="0" step="0.01" placeholder="可选" /></label></div>
+              <label class="field-label">地点<input v-model="location" maxlength="200" placeholder="输入约会地点或地址" /></label>
+              <label class="field-label">安排与备注<textarea v-model="description" maxlength="2000" rows="3" placeholder="写下计划内容、预订信息或想对 TA 说的话" /></label>
+              <div class="form-row"><label class="field-label">重复<select v-model="repeatRule"><option value="none">不重复</option><option value="daily">每天</option><option value="weekdays">每个工作日</option><option value="weekly">每周</option><option value="monthly">每月</option><option value="yearly">每年</option></select></label><label v-if="repeatRule !== 'none'" class="field-label">重复至<input v-model="repeatUntil" type="date" :min="date" /></label></div>
+              <fieldset class="reminder-options"><legend>提醒</legend><label v-for="option in ([['0','准时'],['5','提前 5 分钟'],['30','提前 30 分钟'],['60','提前 1 小时'],['1440','提前 1 天']] as const)" :key="option[0]"><input v-model="reminderMinutes" type="checkbox" :value="Number(option[0])" /><span>{{ option[1] }}</span></label></fieldset>
+              <p v-if="actionError" class="form-error">{{ actionError }}</p>
+            </div>
+            <footer class="dialog-footer"><button class="button-secondary" type="button" @click="showEditor = false">取消</button><button class="button-primary" type="button" :disabled="busy || !title.trim() || !date" @click="saveEvent"><LoaderCircle v-if="busy" class="spin" :size="16" />{{ editing ? '保存更改' : '创建日程' }}</button></footer>
+          </section>
+        </div>
+      </Transition>
 
-    <Transition name="calendar-modal">
-      <div v-if="detailEvent" class="overlay" @click.self="detailEvent = null">
-        <section class="dialog detail-dialog" role="dialog" aria-modal="true" :aria-label="detailEvent.title">
-          <header class="dialog-header"><div><p class="eyebrow">{{ eventLabel(detailEvent.eventType) }} · {{ displayDate(detailEvent.eventDate) }}</p><h2>{{ detailEvent.title }}</h2></div><button type="button" aria-label="关闭" @click="detailEvent = null"><X :size="19" /></button></header>
-          <div class="detail-scroll">
-            <div class="detail-meta"><span><Clock3 :size="15" />{{ detailEvent.eventTime || '全天' }}</span><span v-if="detailEvent.location"><MapPin :size="15" />{{ detailEvent.location }}</span><span v-if="detailEvent.repeatRule !== 'none'"><Repeat2 :size="15" />{{ detailEvent.repeatRule === 'weekdays' ? '每个工作日' : ({ daily: '每天', weekly: '每周', monthly: '每月', yearly: '每年' } as Record<string,string>)[detailEvent.repeatRule] }}</span></div>
-            <p v-if="detailEvent.description" class="detail-description">{{ detailEvent.description }}</p>
-            <p v-if="detailEvent.budget != null" class="budget-note">预算 ¥{{ detailEvent.budget }}</p>
-            <section class="task-section"><header><h3>共同待办</h3><span>{{ tasksForEvent.filter(task => task.completed).length }}/{{ tasksForEvent.length }}</span></header>
-              <label v-for="task in tasksForEvent" :key="task.id" class="task-row"><input type="checkbox" :checked="task.completed" @change="toggleTask(task)" /><span :class="{ completed: task.completed }">{{ task.title }}</span><button type="button" :aria-label="`删除${task.title}`" @click="deleteTask(task.id)"><Trash2 :size="14" /></button></label>
-              <form class="task-add" @submit.prevent="createTask"><input v-model="taskDraft" maxlength="160" placeholder="添加一项准备工作" /><button type="submit" aria-label="添加待办"><Plus :size="17" /></button></form>
-            </section>
-          </div>
-          <footer class="dialog-footer detail-footer"><button class="button-secondary" type="button" @click="removeEvent(detailEvent!)"><Trash2 :size="15" />删除</button><button v-if="detailEvent.memoryId" class="button-secondary" type="button" disabled><CheckCircle2 :size="15" />已记入回忆</button><button v-else class="button-secondary" type="button" @click="finishAsMemory(detailEvent!)"><Heart :size="15" />完成并记为回忆</button><button class="button-secondary" type="button" @click="openEdit(detailEvent!); detailEvent = null"><Edit3 :size="15" />编辑</button><button class="button-primary" type="button" @click="toggleDone(detailEvent!)"><Check :size="15" />{{ detailEvent.status === 'done' ? '标记未完成' : '完成计划' }}</button></footer>
-        </section>
-      </div>
-    </Transition>
+      <Transition name="calendar-modal">
+        <div v-if="detailEvent" class="overlay" @click.self="detailEvent = null">
+          <section class="dialog detail-dialog" role="dialog" aria-modal="true" :aria-label="detailEvent.title">
+            <header class="dialog-header"><div><p class="eyebrow">{{ eventLabel(detailEvent.eventType) }} · {{ displayDate(detailEvent.eventDate) }}</p><h2>{{ detailEvent.title }}</h2></div><button type="button" aria-label="关闭" @click="detailEvent = null"><X :size="19" /></button></header>
+            <div class="detail-scroll">
+              <div class="detail-meta"><span><Clock3 :size="15" />{{ detailEvent.eventTime || '全天' }}</span><span v-if="detailEvent.location"><MapPin :size="15" />{{ detailEvent.location }}</span><span v-if="detailEvent.repeatRule !== 'none'"><Repeat2 :size="15" />{{ detailEvent.repeatRule === 'weekdays' ? '每个工作日' : ({ daily: '每天', weekly: '每周', monthly: '每月', yearly: '每年' } as Record<string,string>)[detailEvent.repeatRule] }}</span></div>
+              <p v-if="detailEvent.description" class="detail-description">{{ detailEvent.description }}</p>
+              <p v-if="detailEvent.budget != null" class="budget-note">预算 ¥{{ detailEvent.budget }}</p>
+              <section class="task-section"><header><h3>共同待办</h3><span>{{ tasksForEvent.filter(task => task.completed).length }}/{{ tasksForEvent.length }}</span></header>
+                <label v-for="task in tasksForEvent" :key="task.id" class="task-row"><input type="checkbox" :checked="task.completed" @change="toggleTask(task)" /><span :class="{ completed: task.completed }">{{ task.title }}</span><button type="button" :aria-label="`删除${task.title}`" @click="deleteTask(task.id)"><Trash2 :size="14" /></button></label>
+                <form class="task-add" @submit.prevent="createTask"><input v-model="taskDraft" maxlength="160" placeholder="添加一项准备工作" /><button type="submit" aria-label="添加待办"><Plus :size="17" /></button></form>
+              </section>
+            </div>
+            <footer class="dialog-footer detail-footer"><button class="button-secondary" type="button" @click="removeEvent(detailEvent!)"><Trash2 :size="15" />删除</button><button v-if="detailEvent.memoryId" class="button-secondary" type="button" disabled><CheckCircle2 :size="15" />已记入回忆</button><button v-else class="button-secondary" type="button" @click="finishAsMemory(detailEvent!)"><Heart :size="15" />完成并记为回忆</button><button class="button-secondary" type="button" @click="openEdit(detailEvent!); detailEvent = null"><Edit3 :size="15" />编辑</button><button class="button-primary" type="button" @click="toggleDone(detailEvent!)"><Check :size="15" />{{ detailEvent.status === 'done' ? '标记未完成' : '完成计划' }}</button></footer>
+          </section>
+        </div>
+      </Transition>
 
-    <Transition name="calendar-modal">
-      <div v-if="showAi" class="overlay" @click.self="showAi = false">
-        <section class="dialog ai-dialog" role="dialog" aria-modal="true" aria-labelledby="date-ai-title">
-          <header class="dialog-header"><div><p class="eyebrow">HEART AI</p><h2 id="date-ai-title"><Sparkles :size="20" />为你们安排一次约会</h2></div><button type="button" aria-label="关闭" @click="showAi = false"><X :size="19" /></button></header>
-          <div class="ai-form">
-            <div class="form-row"><label class="field-label">城市<input v-model="city" maxlength="40" placeholder="例如：上海" /></label><label class="field-label">预算<input v-model="aiBudget" maxlength="40" placeholder="例如：9000 元" /></label></div>
-            <div class="form-row"><label class="field-label">出发日期<input v-model="aiDate" type="date" /></label><label class="field-label">开始时间<input v-model="aiStartTime" type="time" /></label></div>
-            <label class="field-label">游玩时长<select v-model="aiDuration"><option>半天</option><option>一天</option><option>两天一夜</option></select></label>
-            <label class="field-label">偏好<input v-model="preferences" maxlength="200" placeholder="例如：安静、有展览、适合拍照" /></label>
-            <p class="ai-hint"><CloudSun :size="15" />会分别检索景点、餐饮活动和雨天备选，生成长方案。营业时间、价格、预约和天气请出发前确认。</p>
-            <button class="button-primary ai-generate" type="button" :disabled="aiBusy" @click="recommendDate"><LoaderCircle v-if="aiBusy" class="spin" :size="16" /><Sparkles v-else :size="16" />{{ aiBusy ? '正在搜索并规划' : '生成详细约会方案' }}</button><p v-if="aiError" class="form-error">{{ aiError }}</p><div v-if="aiResult" class="ai-result"><div>{{ aiResult }}</div><button class="button-primary" type="button" @click="saveAiPlan"><Plus :size="15" />加入日历</button></div>
-          </div>
-        </section>
-      </div>
-    </Transition>
+      <Transition name="calendar-modal">
+        <div v-if="showAi" class="overlay" @click.self="showAi = false">
+          <section class="dialog ai-dialog" role="dialog" aria-modal="true" aria-labelledby="date-ai-title">
+            <header class="dialog-header"><div><p class="eyebrow">HEART AI</p><h2 id="date-ai-title"><Sparkles :size="20" />为你们安排一次约会</h2></div><button type="button" aria-label="关闭" @click="showAi = false"><X :size="19" /></button></header>
+            <div class="ai-form">
+              <div class="form-row"><label class="field-label">城市<input v-model="city" maxlength="40" placeholder="例如：上海" /></label><label class="field-label">预算<input v-model="aiBudget" maxlength="40" placeholder="例如：9000 元" /></label></div>
+              <div class="form-row"><label class="field-label">出发日期<input v-model="aiDate" type="date" /></label><label class="field-label">开始时间<input v-model="aiStartTime" type="time" /></label></div>
+              <label class="field-label">游玩时长<select v-model="aiDuration"><option>半天</option><option>一天</option><option>两天一夜</option></select></label>
+              <label class="field-label">偏好<input v-model="preferences" maxlength="200" placeholder="例如：安静、有展览、适合拍照" /></label>
+              <p class="ai-hint"><CloudSun :size="15" />会分别检索景点、餐饮活动和雨天备选，生成长方案。营业时间、价格、预约和天气请出发前确认。</p>
+              <button class="button-primary ai-generate" type="button" :disabled="aiBusy" @click="recommendDate"><LoaderCircle v-if="aiBusy" class="spin" :size="16" /><Sparkles v-else :size="16" />{{ aiBusy ? '正在搜索并规划' : '生成详细约会方案' }}</button><p v-if="aiError" class="form-error">{{ aiError }}</p><div v-if="aiResult" class="ai-result"><div>{{ aiResult }}</div><button class="button-primary" type="button" @click="saveAiPlan"><Plus :size="15" />加入日历</button></div>
+            </div>
+          </section>
+        </div>
+      </Transition>
+    </Teleport>
   </section>
 </template>
 

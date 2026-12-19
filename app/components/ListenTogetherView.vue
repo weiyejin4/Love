@@ -21,7 +21,7 @@ const partnerMember = computed(() => members.value.find(m => m.id !== profile.va
 
 // ---------- 搜索与分页 ----------
 const keyword = ref('')
-const source = ref<MusicSource>('netease')
+const source = ref<MusicSource>('higequ')
 const searching = ref(false)
 const loadingMore = ref(false)
 const searchError = ref('')

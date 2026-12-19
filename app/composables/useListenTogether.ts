@@ -46,7 +46,7 @@ const DRIFT_CHECK_INTERVAL_MS = 8000
 const MAX_AUTO_RECONNECT_ATTEMPTS = 5
 const PAGE_SIZE = 20
 const RECENT_TRACK_LIMIT = 12
-const FALLBACK_SOURCES: MusicSource[] = ['netease', 'higequ', 'joox']
+const FALLBACK_SOURCES: MusicSource[] = ['higequ', 'netease', 'joox']
 
 type SyncEvent =
   | { type: 'play'; track: MusicTrack; position: number; sentAt: number; revision: number }

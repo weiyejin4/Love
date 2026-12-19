@@ -85,16 +85,18 @@ defineExpose({ openCreate })
     <div v-if="memoriesLoadingMore" class="timeline-loading-more"><LoaderCircle class="spin" :size="15" /> 正在加载更早的回忆</div>
     <div v-else-if="!memoriesHasMore && memories.length" class="timeline-end">已经看到最早的一页回忆</div>
 
-    <div v-if="editorOpen" class="editor-overlay" @click.self="closeEditor">
-      <section class="memory-editor" role="dialog" aria-modal="true" aria-labelledby="editor-title">
-        <header><div><p class="eyebrow">NEW STORY</p><h2 id="editor-title">{{ editingId ? '编辑这段时光' : '记录此刻' }}</h2></div><button type="button" aria-label="关闭" @click="closeEditor"><X :size="20" /></button></header>
-        <label class="story-field"><span>这天发生了什么？</span><textarea v-model="content" maxlength="1000" rows="6" placeholder="把想记住的细节写下来……" /><small>{{ content.length }}/1000</small></label>
-        <div class="field-row"><label><span>日期</span><div><CalendarDays :size="17" /><input v-model="memoryDate" type="date"></div></label><label><span>地点</span><div><MapPin :size="17" /><input v-model="location" maxlength="80" placeholder="在哪里留下的回忆"></div></label></div>
-        <div class="photo-field"><div><span>照片</span><small>最多 6 张，单张不超过 8 MB</small></div><div v-if="keptPhotos.length || previews.length" class="preview-grid"><div v-for="(photo, index) in keptPhotos" :key="photo.url"><img :src="photo.url" alt="已上传照片"><button type="button" aria-label="移除照片" @click="keptPhotos.splice(index, 1)"><X :size="13" /></button></div><div v-for="preview in previews" :key="preview"><img :src="preview" alt="待上传照片"></div></div><label class="upload-button"><ImagePlus :size="18" /> 选择照片<input type="file" accept="image/jpeg,image/png,image/webp" multiple hidden @change="selectFiles"></label></div>
-        <p v-if="errorMessage" class="editor-error">{{ errorMessage }}</p>
-        <footer><button type="button" @click="closeEditor">取消</button><button class="save-button" type="button" :disabled="saving" @click="save"><LoaderCircle v-if="saving" class="spin" :size="17" /> {{ editingId ? '保存修改' : '保存回忆' }}</button></footer>
-      </section>
-    </div>
+    <Teleport to="body">
+      <div v-if="editorOpen" class="editor-overlay" @click.self="closeEditor">
+        <section class="memory-editor" role="dialog" aria-modal="true" aria-labelledby="editor-title">
+          <header><div><p class="eyebrow">NEW STORY</p><h2 id="editor-title">{{ editingId ? '编辑这段时光' : '记录此刻' }}</h2></div><button type="button" aria-label="关闭" @click="closeEditor"><X :size="20" /></button></header>
+          <label class="story-field"><span>这天发生了什么？</span><textarea v-model="content" maxlength="1000" rows="6" placeholder="把想记住的细节写下来……" /><small>{{ content.length }}/1000</small></label>
+          <div class="field-row"><label><span>日期</span><div><CalendarDays :size="17" /><input v-model="memoryDate" type="date"></div></label><label><span>地点</span><div><MapPin :size="17" /><input v-model="location" maxlength="80" placeholder="在哪里留下的回忆"></div></label></div>
+          <div class="photo-field"><div><span>照片</span><small>最多 6 张，单张不超过 8 MB</small></div><div v-if="keptPhotos.length || previews.length" class="preview-grid"><div v-for="(photo, index) in keptPhotos" :key="photo.url"><img :src="photo.url" alt="已上传照片"><button type="button" aria-label="移除照片" @click="keptPhotos.splice(index, 1)"><X :size="13" /></button></div><div v-for="preview in previews" :key="preview"><img :src="preview" alt="待上传照片"></div></div><label class="upload-button"><ImagePlus :size="18" /> 选择照片<input type="file" accept="image/jpeg,image/png,image/webp" multiple hidden @change="selectFiles"></label></div>
+          <p v-if="errorMessage" class="editor-error">{{ errorMessage }}</p>
+          <footer><button type="button" @click="closeEditor">取消</button><button class="save-button" type="button" :disabled="saving" @click="save"><LoaderCircle v-if="saving" class="spin" :size="17" /> {{ editingId ? '保存修改' : '保存回忆' }}</button></footer>
+        </section>
+      </div>
+    </Teleport>
   </section>
 </template>
 

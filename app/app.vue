@@ -567,9 +567,10 @@ button:focus-visible { outline: 3px solid rgba(168, 139, 216, 0.35); outline-off
     radial-gradient(circle at 12% 84%, rgba(212, 169, 244, 0.56), transparent 30%),
     var(--bg);
 }
-.main-content, .mobile-nav { position: relative; z-index: 1; }
-.page-stage { position: relative; min-height: 1px; will-change: transform, opacity; }
-.page-stage-enter-active, .page-stage-leave-active { pointer-events: none; }
+.main-content { position: relative; }
+.mobile-nav { position: relative; z-index: 1; }
+.page-stage { position: relative; min-height: 1px; }
+.page-stage-enter-active, .page-stage-leave-active { pointer-events: none; will-change: transform, opacity; }
 .layer-enter-active, .layer-leave-active { transition: opacity .22s ease; }
 .layer-enter-from, .layer-leave-to { opacity: 0; }
 @media (prefers-reduced-motion: reduce) {

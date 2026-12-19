@@ -27,9 +27,9 @@ export interface MusicPlaylist {
 }
 
 export const MUSIC_SOURCES: { value: MusicSource; label: string }[] = [
+  { value: 'higequ', label: 'Hi歌' },
   { value: 'netease', label: '网易云' },
   { value: 'joox', label: 'JOOX' },
-  { value: 'higequ', label: 'Hi歌' },
 ]
 
 export function isUsableAudioUrl(value: unknown): value is string {
@@ -276,9 +276,18 @@ function normalizeTrack(raw: RawApiTrack, source: MusicSource): MusicTrack {
 }
 
 export async function searchMusic(query: string, source: MusicSource, page = 1, count = 20, signal?: AbortSignal): Promise<MusicTrack[]> {
-  const raw = await requestJson<RawApiTrack[]>({ types: 'search', name: query, count, pages: page, source }, signal)
-  if (!Array.isArray(raw)) return []
-  return raw.map(item => normalizeTrack(item, source))
+  try {
+    const raw = await requestJson<RawApiTrack[]>({ types: 'search', name: query, count, pages: page, source }, signal)
+    if (Array.isArray(raw) && raw.length > 0) return raw.map(item => normalizeTrack(item, source))
+    if (source === 'higequ') return []
+  } catch (error) {
+    if ((error as Error)?.name === 'AbortError' && signal?.aborted) throw error
+    if (source === 'higequ') throw error
+  }
+  // 网易云 / JOOX 代理遇到限流（429）或异常时，自动回退到稳定的 Hi歌 音源，避免搜歌报错。
+  const fallback = await requestJson<RawApiTrack[]>({ types: 'search', name: query, count, pages: page, source: 'higequ' }, signal)
+  if (!Array.isArray(fallback)) return []
+  return fallback.map(item => normalizeTrack(item, 'higequ'))
 }
 
 async function requestPlaylistJson<T>(
